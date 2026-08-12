@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { getStories } from "@/lib/storage";
+import { getStories, getStoriesBackup } from "@/lib/storage";
 import type { Story } from "@/lib/types";
 import StoryCard from "@/components/StoryCard";
 
@@ -21,16 +21,41 @@ export default function StoriesPage() {
 
   const filtered = activeTag ? stories.filter((s) => s.tags.includes(activeTag)) : stories;
 
+  const exportBackup = () => {
+    const backup = getStoriesBackup();
+    const file = new Blob([JSON.stringify(backup, null, 2)], {
+      type: "application/json",
+    });
+    const downloadUrl = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    const date = new Date().toISOString().slice(0, 10);
+
+    link.href = downloadUrl;
+    link.download = `interview-stories-${date}.json`;
+    link.click();
+    URL.revokeObjectURL(downloadUrl);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">我的故事库</h1>
-        <Link
-          href="/interview"
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-        >
-          + 添加故事
-        </Link>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={exportBackup}
+            disabled={stories.length === 0}
+            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            导出备份
+          </button>
+          <Link
+            href="/interview"
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          >
+            + 添加故事
+          </Link>
+        </div>
       </div>
 
       {allTags.length > 0 && (

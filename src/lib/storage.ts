@@ -23,6 +23,14 @@ export function getStories(): Story[] {
   return read<Story>(STORIES_KEY);
 }
 
+export function getStoriesBackup() {
+  return {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    stories: getStories(),
+  };
+}
+
 export function getStory(id: string): Story | undefined {
   return getStories().find((s) => s.id === id);
 }
